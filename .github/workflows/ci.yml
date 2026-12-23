@@ -1,0 +1,28 @@
+# Copyright 2026 Akhil Vase
+# SPDX-License-Identifier: Apache-2.0
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev,proxy]"
+      - run: ruff check .
+      - run: pytest -q
+      - name: the example month must hold exactly one leak
+        run: |
+          slowleak key
+          slowleak seal examples/customers.csv --id id --protect card,ssn,iban
+          code=0
+          slowleak watch examples/december.jsonl | tee out.txt || code=$?
+          test "$(grep -c '^LEAK' out.txt)" -eq 1
+          grep -q "C1042" out.txt
