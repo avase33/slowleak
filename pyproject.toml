@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "slowleak"
+version = "0.1.0"
+description = "Data loss prevention that remembers: catches customer data that leaves in small pieces."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{name = "Akhil Vase"}]
+dependencies = []
+
+[project.optional-dependencies]
+proxy = ["mitmproxy>=11"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+slowleak = "slowleak.cli:main"
+
+[project.urls]
+Source = "https://github.com/avase33/slowleak"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/slowleak"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 200
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "E402"]
+"attacks/*" = ["S", "E402"]
+"examples/*" = ["S", "E402"]
